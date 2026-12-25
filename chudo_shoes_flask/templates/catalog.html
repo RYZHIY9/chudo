@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Каталог обуви</h2>
+
+{% if user.role != 'guest' %}
+<form method="get" class="filters">
+    <input type="text" name="search" placeholder="Поиск по названию" value="{{ search }}">
+
+    <select name="category_id">
+        <option value="">Все категории</option>
+        {% for c in categories %}
+            <option value="{{ c.id }}" {% if category_id == c.id %}selected{% endif %}>
+                {{ c.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="sort">
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>По названию</option>
+        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+    </select>
+
+    <button type="submit">Применить</button>
+</form>
+{% endif %}
+
+<div class="products">
+    {% for p in products %}
+        <div class="product-card">
+            <a href="{{ url_for('product_detail', product_id=p.id) }}">
+                <img src="{{ url_for('static', filename=p.image_path or 'images/no-image.png') }}"
+                     alt="{{ p.name }}"
+                     onerror="this.src='{{ url_for('static', filename='images/no-image.png') }}'">
+            </a>
+
+            <h3>
+                <a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a>
+            </h3>
+            <p class="category">{{ p.category }} • {{ p.manufacturer or '' }}</p>
+            <p class="price">{{ '%.2f'|format(p.price) }} ₽</p>
+
+            {# корзина только для роли user #}
+            {% if user.role == 'user' %}
+                <form method="post" action="{{ url_for('cart_add') }}">
+                    <input type="hidden" name="product_id" value="{{ p.id }}">
+                    <select name="size_id" required>
+                        <option value="">Выберите размер</option>
+                        {% for s in sizes_by_product[p.id] %}
+                            <option value="{{ s.id }}">
+                                {{ s.value }} (в наличии {{ s.quantity }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="quantity" value="1" min="1" required>
+                    <button type="submit">В корзину</button>
+                </form>
+            {% elif user.role == 'guest' %}
+                <p class="hint">
+                    <a href="{{ url_for('login') }}">Войдите</a>, чтобы заказать
+                </p>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

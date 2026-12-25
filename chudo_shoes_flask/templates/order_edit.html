@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Редактирование заказа №{{ order.id }}</h2>
+
+<form method="post" class="client-form">
+    <label>Фамилия:</label>
+    <input type="text" name="last_name" value="{{ order.client_last_name }}" required>
+
+    <label>Имя:</label>
+    <input type="text" name="first_name" value="{{ order.client_first_name }}" required>
+
+    <label>Отчество:</label>
+    <input type="text" name="middle_name"
+           value="{{ order.client_middle_name or '' }}">
+
+    <button type="submit">Сохранить</button>
+</form>
+
+{% endblock %}

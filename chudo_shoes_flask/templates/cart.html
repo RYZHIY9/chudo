@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Корзина</h2>
+
+{% if items %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Товар</th><th>Размер</th><th>Кол-во</th>
+            <th>Цена</th><th>Сумма</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for it in items %}
+        <tr>
+            <td>{{ it.name }}</td>
+            <td>{{ it.size_value }}</td>
+            <td>
+                <form method="post" action="{{ url_for('cart_update') }}"
+                      style="display:inline">
+                    <input type="hidden" name="index" value="{{ loop.index0 }}">
+                    <input type="number" name="quantity" value="{{ it.quantity }}"
+                           min="1" style="width:60px">
+                    <button type="submit">OK</button>
+                </form>
+            </td>
+            <td>{{ '%.2f'|format(it.price) }} ₽</td>
+            <td>{{ '%.2f'|format(it.price * it.quantity) }} ₽</td>
+            <td>
+                <form method="post" action="{{ url_for('cart_remove') }}"
+                      style="display:inline">
+                    <input type="hidden" name="index" value="{{ loop.index0 }}">
+                    <button type="submit" class="danger">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p class="total">Итого: {{ '%.2f'|format(total) }} ₽</p>
+
+<form method="post" action="{{ url_for('cart_checkout') }}" class="client-form">
+    <h3>Данные клиента</h3>
+    <input type="text" name="last_name"  placeholder="Фамилия" required>
+    <input type="text" name="first_name" placeholder="Имя" required>
+    <input type="text" name="middle_name" placeholder="Отчество">
+    <button type="submit">Оформить заказ</button>
+</form>
+
+{% else %}
+<p>Корзина пуста.</p>
+{% endif %}
+
+{% endblock %}

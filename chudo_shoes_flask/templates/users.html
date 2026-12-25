@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Пользователи системы</h2>
+
+<form method="get" class="filters">
+    <input type="text" name="search" placeholder="Поиск по ФИО" value="{{ search }}">
+    <button type="submit">Найти</button>
+</form>
+
+<p class="hint">Всего пользователей: {{ users|length }}</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>№</th>
+            <th>Логин</th>
+            <th>Фамилия</th>
+            <th>Имя</th>
+            <th>Отчество</th>
+            <th>Роль</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ u.login }}</td>
+            <td>{{ u.last_name }}</td>
+            <td>{{ u.first_name }}</td>
+            <td>{{ u.middle_name or '' }}</td>
+            <td>
+                {% if u.role == 'admin' %}
+                    <span class="badge badge-admin">администратор</span>
+                {% elif u.role == 'manager' %}
+                    <span class="badge badge-manager">менеджер</span>
+                {% else %}
+                    <span class="badge badge-user">пользователь</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

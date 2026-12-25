@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Список заказов</h2>
+
+<form method="get" class="filters">
+    <input type="text" name="search" placeholder="Поиск по ФИО"
+           value="{{ search }}">
+    <button type="submit">Найти</button>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>№</th><th>Дата</th><th>Клиент</th>
+            <th>Сумма, ₽</th><th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.order_date }}</td>
+            <td>{{ o.client_last_name }} {{ o.client_first_name }}
+                {{ o.client_middle_name or '' }}</td>
+            <td>{{ '%.2f'|format(o.total) }}</td>
+            <td>
+                <a href="{{ url_for('order_detail', order_id=o.id) }}">Состав</a>
+                {% if user.role in ('manager', 'admin') %}
+                <form method="post"
+                      action="{{ url_for('order_delete', order_id=o.id) }}"
+                      style="display:inline"
+                      onsubmit="return confirm('Удалить заказ?');">
+                    <button type="submit" class="danger">Удалить</button>
+                </form>
+                {% endif %}
+                {% if user.role == 'admin' %}
+                    <a href="{{ url_for('order_edit', order_id=o.id) }}">Редактировать</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
